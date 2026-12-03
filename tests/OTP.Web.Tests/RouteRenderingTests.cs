@@ -435,6 +435,38 @@ public sealed class RouteRenderingTests : IClassFixture<WebApplicationFactory<Pr
     }
 
     [Fact]
+    public async Task EventPicturePageShowsStudyResultsSeminarBelowSecondTraining()
+    {
+        const string heading = "การจัดสัมมนาเพื่อชี้แจงผลการศึกษาและรับฟังความคิดเห็น";
+
+        using var pageResponse = await _client.GetAsync("/Home/eventpic");
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        var html = WebUtility.HtmlDecode(await pageResponse.Content.ReadAsStringAsync());
+
+        var lastTrainingPhoto = html.LastIndexOf("/training2/training2-18.jpg", StringComparison.Ordinal);
+        var seminarHeading = html.IndexOf(heading, StringComparison.Ordinal);
+        var footer = html.IndexOf("<footer", StringComparison.Ordinal);
+
+        Assert.True(lastTrainingPhoto >= 0, "The Training 2 gallery should still be present.");
+        Assert.True(seminarHeading > lastTrainingPhoto, "The seminar must follow Training 2.");
+        Assert.True(footer > seminarHeading, "The seminar must appear before the footer.");
+
+        var photos = Regex.Matches(
+            html[seminarHeading..footer],
+            "<a href=\"([^\"]+)\"[^>]*>\\s*<img\\b[^>]*src=\"([^\"]+)\"[^>]*alt=\"([^\"]+)\"");
+        Assert.Equal(20, photos.Count);
+
+        for (var index = 0; index < photos.Count; index++)
+        {
+            var number = index + 1;
+            var expectedPath = $"/asset/images/event/study-results-seminar/{number:00}.jpg";
+            Assert.Equal(expectedPath, photos[index].Groups[1].Value);
+            Assert.Equal(expectedPath, photos[index].Groups[2].Value);
+            Assert.Equal($"{heading} ภาพที่ {number}", photos[index].Groups[3].Value);
+        }
+    }
+
+    [Fact]
     public async Task InformationPageRendersSeventeenthIssueFromLocalAssets()
     {
         string[] issuePageNames =
