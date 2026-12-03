@@ -1,6 +1,7 @@
 ﻿@{
     ViewBag.Title = "eventpic";
     Layout = "~/Views/Shared/_LayoutMain.cshtml";
+    const string studyResultsSeminarTitle = "การจัดสัมมนาเพื่อชี้แจงผลการศึกษาและรับฟังความคิดเห็น";
 }
 
 @section Scripts {
@@ -232,5 +233,18 @@
         }
     </div>
 
+    <div class="row " style="margin-top:30px;">
+        <div class="col-md-12">
+            <h4 class="text-center">@studyResultsSeminarTitle</h4>
+        </div>
 
+        @for (var photoIndex = 1; photoIndex <= 20; photoIndex++)
+        {
+            var photoPath = Url.Content($"~/asset/images/event/study-results-seminar/{photoIndex:00}.jpg");
+
+            <div class="col-lg-2 col-md-2 col-sm-12 col-xs-12" style="padding: 3px;">
+                <a href="@photoPath"><img class="card-img-top img-rounded" src="@photoPath" alt="@studyResultsSeminarTitle ภาพที่ @photoIndex" style="width:100%;height:150px;object-fit:cover;object-position:center;"></a>
+            </div>
+        }
+    </div>
 </div>
